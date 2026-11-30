@@ -1,0 +1,10 @@
+Stage 2: Inventory Agent, forecasting model, backtest, and Inventory page
+
+- agents/inventory.py: gradient-boosting demand forecast per location x item,
+  newsvendor bake quantities in three plan styles (Cut waste / Balanced /
+  Never run out), 30-day backtest vs the owner's actual production.
+- Censored demand (items that sold out) is handled by a documented
+  correction, and the backtest reports an estimated view and a worst case.
+- agents/common.py: JSON cache and audit log helpers.
+- views/inventory.py: Bake Plan, Backtest, and Model & Limits tabs.
+- cache/inventory.json: precomputed result so the page loads instantly.
