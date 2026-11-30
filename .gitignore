@@ -1,0 +1,16 @@
+# Python / environments (recreated on each machine, never committed)
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Generated outputs and databases
+cache/
+*.db
+
+# OS / editor junk
+.DS_Store
+.vscode/
+
+# Keep the evaluation answer key out of the repo until Stage 7
+data/reviews_new_answer_key.csv

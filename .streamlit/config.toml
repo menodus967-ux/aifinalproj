@@ -1,0 +1,19 @@
+# Streamlit settings: network access, brand theme, no telemetry.
+[server]
+address = "0.0.0.0"        # lets your laptop reach the dashboard at http://<pi-ip>:8501
+port = 8501
+headless = true            # do not try to open a browser by itself
+runOnSave = false
+
+[client]
+toolbarMode = "minimal"      # hides the Deploy button
+
+[browser]
+gatherUsageStats = false   # the Pi may be offline; do not phone home
+
+[theme]
+base = "light"
+primaryColor = "#1B2F4B"
+backgroundColor = "#FBF7F0"
+secondaryBackgroundColor = "#F1E6D0"
+textColor = "#1B2F4B"
