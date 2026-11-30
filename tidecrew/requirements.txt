@@ -1,7 +1,0 @@
-# Pinned versions known to have 64-bit ARM (aarch64) wheels, so pip does not compile anything on the Pi.
-pandas==2.2.3
-numpy==2.1.3
-scikit-learn==1.5.2
-streamlit==1.40.2
-plotly==5.24.1
-requests==2.32.3
