@@ -1,0 +1,151 @@
+id,date,source,rating,comment,sentiment
+R001,2026-06-02,Google,5,Love this place!,positive
+R002,2026-06-03,Instagram,2,Staff were friendly but service was painfully slow during the rush. Lost 15 minutes of my morning.,negative
+R003,2026-06-07,Google,4,Came on a Sunday at 11 and there was still a good selection. The croissant was buttery.,positive
+R004,2026-06-08,Yelp,5,"Staff were super attentive: refilled water, cleared plates. Not typical for a bakery.",positive
+R005,2026-06-08,Google,3,Muffin was fine. Needed more blueberries.,neutral
+R006,2026-06-09,Yelp,1,The menu doesn't list ingredients and they couldn't tell me if the cookie had egg. Extremely unhelpful.,negative
+R007,2026-06-10,Google,4,Spotless tables even on a packed Saturday. Staff were wiping down constantly. Love that.,positive
+R008,2026-06-13,Google,1,Great job selling out of everything by 9:30 and still opening at 7. Planning is hard.,negative
+R009,2026-06-16,Google,1,No thanks.,negative
+R010,2026-06-18,Google,3,Latte was solid but the pastry case looked picked over at 3pm and my muffin tasted a day old.,neutral
+R011,2026-06-18,Instagram,3,The pelican logo is adorable. Food is okay.,neutral
+R012,2026-06-19,Yelp,4,"Prices have crept up a bit, but the quality is still there.",positive
+R013,2026-06-20,Google,5,Friendly crew even with the line out the door. Had my order in under ten minutes.,positive
+R014,2026-06-20,Yelp,3,"Pastries mostly gone by 10 but the staff offered to set aside a loaf for tomorrow. Mixed, but I appreciated it.",neutral
+R015,2026-06-20,Instagram,2,Wanted a sourdough loaf for dinner and it was sold out by noon. Bake more or let us preorder.,negative
+R016,2026-06-21,Google,4,Cute café with that navy and sand vibe. Sat on the patio with a latte and relaxed.,positive
+R017,2026-06-23,Yelp,3,"Croissant was delicious but the line took 20 minutes. I'll be back, just not on a weekday morning.",neutral
+R018,2026-06-24,Yelp,2,Overpriced for what it is.,negative
+R019,2026-06-25,Google,3,Good coffee. Wifi spotty.,neutral
+R020,2026-06-26,Yelp,5,"Terrible. I ate three cinnamon rolls in one sitting. Zero regrets, five stars.",positive
+R021,2026-06-27,Yelp,2,Out of everything at 10:15. Was the whole bakery on vacation?,negative
+R022,2026-06-29,Instagram,2,Line out the door and only one register open.,negative
+R023,2026-06-30,Google,3,"Waited 12 minutes for a latte. Worth it, I guess.",neutral
+R024,2026-07-01,Instagram,3,Not bad. Not amazing.,neutral
+R025,2026-07-02,Google,3,Pretty standard bakery. Parking is the real challenge.,neutral
+R026,2026-07-04,Yelp,4,The bagels are legit. Better than anything I've had since moving down from New York.,positive
+R027,2026-07-04,Instagram,3,"Great sourdough, but sold out at 10 on Saturday. Wish they baked more on weekends.",neutral
+R028,2026-07-04,Google,2,"Too expensive for this quality, even by beach standards.",negative
+R029,2026-07-06,Google,5,"Ordered breakfast for 20 for our office meeting. On time, beautifully packed, everyone raved.",positive
+R030,2026-07-08,Instagram,1,Everything in the case looked sad and day-old at 4pm. Pip the pelican deserves better.,negative
+R031,2026-07-08,Google,1,Asked for a refund on a stale pastry and was told no. Terrible.,negative
+R032,2026-07-09,Yelp,3,"Came for the pelican cups (so cute), stayed for an okay croissant.",neutral
+R033,2026-07-10,Yelp,4,Muffin was big and moist. Coffee was good too.,positive
+R034,2026-07-12,Yelp,3,"Nothing to complain about, nothing to rave about.",neutral
+R035,2026-07-14,Yelp,5,"Took my parents here and they bought a loaf to take home. Fresh baked, still warm at 8am.",positive
+R036,2026-07-14,Google,1,Cookie tasted like cardboard. Obviously old.,negative
+R037,2026-07-15,Google,4,"Not the cheapest, but you can taste the quality. The blueberry muffin is loaded with fruit.",positive
+R038,2026-07-15,Google,3,"Latte good, turkey sandwich a little dry. Three stars.",neutral
+R039,2026-07-17,Google,5,Told the barista about my son's nut allergy and she actually checked the ingredient binder before answering. Felt safe and cared for.,positive
+R040,2026-07-18,Google,5,A bit pricey for a sandwich but honestly worth every penny. The turkey is stacked.,positive
+R041,2026-07-22,Instagram,2,The croissant was hard as a rock. Definitely not baked today.,negative
+R042,2026-07-23,Yelp,4,The owner was behind the counter chatting with regulars. You can tell this place has heart.,positive
+R043,2026-07-23,Google,5,The cashier recommended the turkey sandwich and she was right. So nice.,positive
+R044,2026-07-24,Google,3,"Great staff, but the sandwich was a bit soggy. Probably made hours earlier.",neutral
+R045,2026-07-26,Instagram,3,"Not sure the hype is justified, but it's fine.",neutral
+R046,2026-07-26,Google,1,"Got there at 9:45 on Saturday and they were sold out of croissants, muffins AND cinnamon rolls. What am I supposed to eat?",negative
+R047,2026-07-26,Instagram,2,Love waiting 20 minutes in line for a lukewarm latte. Five stars for patience training.,negative
+R048,2026-07-29,Instagram,3,Meh.,neutral
+R049,2026-07-29,Yelp,2,$9 for a loaf of bread? Prices keep climbing and portions keep shrinking.,negative
+R050,2026-08-01,Instagram,1,Painfully slow. Thirty minutes for two sandwiches.,negative
+R051,2026-08-02,Yelp,1,Sold out. Again.,negative
+R052,2026-08-02,Yelp,2,Bathroom was out of soap and the tables weren't wiped. Disappointing.,negative
+R053,2026-08-03,Google,1,Slow slow slow. Ten people waiting and one barista.,negative
+R054,2026-08-07,Instagram,1,Cashier rolled her eyes at my question. Rude.,negative
+R055,2026-08-08,Google,4,They apologized when my order was wrong and fixed it right away. Great service recovery.,positive
+R056,2026-08-08,Instagram,5,Wow.,positive
+R057,2026-08-08,Google,3,Okay.,neutral
+R058,2026-08-08,Google,1,Asked if the muffin had nuts and was told 'I think not.' Not reassuring. Left without ordering.,negative
+R059,2026-08-11,Yelp,5,Clear allergen signs on the case ('contains nuts'). So helpful with a food-allergic kid.,positive
+R060,2026-08-11,Instagram,3,"It's a bakery. Nothing special, nothing wrong.",neutral
+R061,2026-08-12,Google,4,Solid bakery. The cinnamon roll was the star.,positive
+R062,2026-08-13,Instagram,5,Used them for a small wedding brunch. The pastry platter was gorgeous and delicious.,positive
+R063,2026-08-16,Yelp,4,Cookies are chewy with crisp edges. Dangerous to live this close.,positive
+R064,2026-08-16,Yelp,3,Tables were a bit sticky but the lattes are good. Staff wiped it down when I mentioned it.,neutral
+R065,2026-08-16,Yelp,2,"Bagels were rock hard by 1pm. Stale, and no discount, no nothing.",negative
+R066,2026-08-17,Instagram,5,Stayed twenty minutes past closing and the staff never made us feel rushed. Lovely people.,positive
+R067,2026-08-18,Google,5,Fair prices for fresh-baked goods in this part of town. The coffee punch card is a nice touch.,positive
+R068,2026-08-18,Google,3,"Cute place, decent food. We'll see.",neutral
+R069,2026-08-19,Google,3,"Coffee was great, sandwich was just okay. Bread a little dry.",neutral
+R070,2026-08-19,Google,3,Service was slow but the cashier was lovely about it. Food was good once it arrived.,neutral
+R071,2026-08-19,Google,2,"Wow, a sandwich so dry it doubles as a sponge. Lovely.",negative
+R072,2026-08-19,Instagram,1,"Stale croissant, soggy sandwich. Worst visit yet.",negative
+R073,2026-08-20,Instagram,1,Bought a turkey sandwich at 2pm. Bread was stale and the turkey was warm. Won't be back.,negative
+R074,2026-08-22,Google,3,"Came for sourdough, sold out. Settled for a bagel. It was good.",neutral
+R075,2026-08-22,Yelp,1,Ordered and waited 40 minutes in a nearly empty café?? Unreal.,negative
+R076,2026-08-23,Google,3,"Pastries are awesome. One visit the staff was rude, the next incredibly sweet. Inconsistent.",neutral
+R077,2026-08-24,Yelp,2,"Nice staff, but the food was stale. Sorry, I won't be returning.",negative
+R078,2026-08-25,Yelp,5,"The cookies are huge. Share one or don't, I won't judge.",positive
+R079,2026-08-26,Google,1,Ugh.,negative
+R080,2026-08-28,Instagram,5,Our kids loved the pelican on the cups and the cashier slipped them a cookie sample. Such a sweet touch.,positive
+R081,2026-08-28,Google,1,"Tables were filthy, the trash was overflowing, and there was a fly in the pastry case.",negative
+R082,2026-08-28,Yelp,2,"Rainy Tuesday, sandwiches in the case looked like they'd been sitting since morning. Passed.",negative
+R083,2026-08-29,Yelp,4,Early bird win: warm croissant at 7:15 and a full shelf. Come early!,positive
+R084,2026-08-29,Instagram,1,Terrible.,negative
+R085,2026-08-30,Google,3,Showed up at 10:30 and half the case was empty. What was there was good. Should've come earlier.,neutral
+R086,2026-08-30,Google,2,Third visit to the Beach shop this month and they were out of what I wanted. Why bake so little on weekends?,negative
+R087,2026-08-31,Instagram,3,Average.,neutral
+R088,2026-09-01,Instagram,1,$12 for a sandwich that tasted three days old. Rip-off.,negative
+R089,2026-09-02,Yelp,2,Muffin was dry and clearly left over from yesterday.,negative
+R090,2026-09-03,Google,5,My morning ritual: latte plus a muffin. Can't beat it.,positive
+R091,2026-09-03,Instagram,3,Delicious lattes but a long wait. Staff seemed stretched thin.,neutral
+R092,2026-09-03,Instagram,3,"Quality is good and prices are higher than the chain down the street, but you're paying for fresh.",neutral
+R093,2026-09-04,Instagram,4,Nice place to work for a couple of hours. Plenty of outlets.,positive
+R094,2026-09-05,Yelp,5,"Grabbed a cinnamon roll after the beach and it was still warm. Gooey, not too sweet. Came back the next day!",positive
+R095,2026-09-05,Instagram,3,"Average latte, average pastries. Cute decor.",neutral
+R096,2026-09-07,Google,3,"Restroom needed attention, but the rest of the place was clean.",neutral
+R097,2026-09-07,Google,3,Nice patio. Slow coffee.,neutral
+R098,2026-09-07,Google,2,The café smells like sour milk. Needs a deep clean.,negative
+R099,2026-09-07,Google,2,Sold out of sandwiches by lunch and pastries by 10. What's left to buy?,negative
+R100,2026-09-10,Google,3,"Cookie great, bagel meh.",neutral
+R101,2026-09-10,Google,2,No allergen info anywhere. Asked about nuts and got a shrug. Not safe for allergy kids.,negative
+R102,2026-09-13,Yelp,4,Great flat white and a flaky croissant. Gets busy around 8 but the line moves.,positive
+R103,2026-09-14,Google,3,Eh.,neutral
+R104,2026-09-15,Yelp,3,"Cinnamon roll was good, coffee was lukewarm. Mixed bag.",neutral
+R105,2026-09-16,Google,5,"Seasonal latte was perfectly spiced, not syrupy. Will order again.",positive
+R106,2026-09-17,Google,3,Ok.,neutral
+R107,2026-09-19,Google,5,"Rainy day, window seat, perfect latte. 10/10.",positive
+R108,2026-09-19,Google,3,"Went on a rainy afternoon, almost empty. Food fine, vibe quiet.",neutral
+R109,2026-09-20,Instagram,3,Decent stop on the way to the beach.,neutral
+R110,2026-09-22,Yelp,3,"Good breakfast, but loud and crowded. Takeout is the way to go.",neutral
+R111,2026-09-27,Instagram,4,Turkey sandwich was fresh and generously stuffed. Bread was perfect.,positive
+R112,2026-09-30,Yelp,5,"Clean restrooms (rare for a beach spot!), friendly staff, great coffee.",positive
+R113,2026-10-01,Yelp,5,"Bagel with cream cheese, toasted just right. Chewy inside, crisp outside.",positive
+R114,2026-10-02,Google,5,Worth the stop 🥐,positive
+R115,2026-10-04,Yelp,5,"Staff were upfront that nothing here is truly gluten-free safe, then helped me pick something else. Appreciated the honesty.",positive
+R116,2026-10-04,Google,5,"Ugh, I hate that I can't stop coming here. Seriously, stop making croissants this good.",positive
+R117,2026-10-04,Instagram,2,Waited 25 minutes for a single latte. Four staff standing around.,negative
+R118,2026-10-05,Instagram,3,"Friendly staff, but my bagel was stale-ish. They swapped it without a fuss, so fine.",neutral
+R119,2026-10-06,Instagram,5,"The sourdough loaf is unreal. Crackly crust, tangy crumb. Worth the $9.",positive
+R120,2026-10-06,Google,3,It was fine I guess.,neutral
+R121,2026-10-08,Google,5,"Great coffee, great people.",positive
+R122,2026-10-08,Google,3,"Bread was fresh, service meh.",neutral
+R123,2026-10-08,Google,1,"Dirty floor, sticky tables, flies. Never again.",negative
+R124,2026-10-08,Yelp,2,Barista was on her phone and ignored me for several minutes.,negative
+R125,2026-10-10,Yelp,4,Lunch rush moved fast and the sandwich was fresh.,positive
+R126,2026-10-10,Google,3,Love the place but they were out of cinnamon rolls by 9:30 on a Sunday. Got a muffin instead and it was good.,neutral
+R127,2026-10-10,Instagram,2,Why does this place run out of everything by 10am? I'm not the only one who wants a croissant on Sunday.,negative
+R128,2026-10-12,Yelp,5,Perfect pre-beach stop. Iced latte and a bagel kept us going all day.,positive
+R129,2026-10-12,Google,3,"Great, now my jeans don't fit. Thanks a lot, cinnamon rolls. Mixed feelings!",neutral
+R130,2026-10-12,Yelp,2,Meh and overpriced.,negative
+R131,2026-10-13,Instagram,3,"Great croissant, but $4.25 plus a $5.25 latte adds up fast.",neutral
+R132,2026-10-14,Google,3,"Asked about nut-free options. Staff weren't sure and checked with the kitchen, which took a while but was honest. I skipped the pastry to be safe.",neutral
+R133,2026-10-16,Yelp,5,"My go-to remote work spot. Strong lattes, plenty of outlets, and nobody rushes you out.",positive
+R134,2026-10-17,Yelp,1,Prices are insane now. $5.25 for a latte? I'm out.,negative
+R135,2026-10-18,Instagram,5,Yum.,positive
+R136,2026-10-19,Google,3,A little pricey but decent quality.,neutral
+R137,2026-10-21,Yelp,1,Sandwich was soggy and the lettuce was brown. Threw it out.,negative
+R138,2026-10-22,Yelp,3,"Oh good, another place that charges $5 for coffee. At least it tastes great.",neutral
+R139,2026-10-23,Instagram,5,"Best croissant in St. Pete, hands down. The Downtown crew remembers my order and always has a smile.",positive
+R140,2026-10-23,Instagram,2,Weekday afternoon and nothing fresh in the case. Just leftovers.,negative
+R141,2026-10-25,Google,1,Online order was ready 20 minutes late and nobody apologized.,negative
+R142,2026-10-26,Yelp,3,"Staff friendly, pastries so-so.",neutral
+R143,2026-10-26,Instagram,2,Order was wrong and it took forever to fix.,negative
+R144,2026-10-27,Instagram,3,Fine.,neutral
+R145,2026-10-27,Google,3,"$11.50 for a sandwich is steep, but it's big and filling.",neutral
+R146,2026-10-27,Google,1,Fantastic. Paid $11 for a sandwich that was warm and mushy. Chef's kiss.,negative
+R147,2026-10-28,Instagram,1,Stale.,negative
+R148,2026-10-30,Google,5,Always great.,positive
+R149,2026-10-30,Yelp,4,Always consistent.,positive
+R150,2026-10-31,Instagram,4,Good flat whites and the pastry case always looks beautiful.,positive
