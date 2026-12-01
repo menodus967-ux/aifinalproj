@@ -161,13 +161,16 @@ def render(sales: pd.DataFrame) -> None:
                            if r["urgent"] else "")
                     row_bg = "background:#FDEEE9;border-left:5px solid " + CORAL + ";" if r["urgent"] else "border-left:5px solid transparent;"
                     stars = f"{r['rating']} star{'s' if r['rating'] != 1 else ''}"
-                    out += (f"<div style='display:flex;gap:14px;padding:11px 10px;border-bottom:1px solid {BORDER};{row_bg}'>"
-                            f"<div style='width:92px;flex:none'><div style='font-weight:700;color:{NAVY}'>{pd.Timestamp(r['date']):%b %d}</div>"
+                    out += (f"<div style='display:flex;flex-direction:row;align-items:flex-start;gap:14px;width:100%;box-sizing:border-box;"
+                            f"padding:11px 10px;border-bottom:1px solid {BORDER};{row_bg}'>"
+                            f"<div style='flex:0 0 92px;width:92px'><div style='font-weight:700;color:{NAVY}'>{pd.Timestamp(r['date']):%b %d}</div>"
                             f"<div style='font-size:.78rem;color:{MUTED}'>{html.escape(r['source'])}</div>"
                             f"<div style='font-size:.78rem;color:{MUTED}' title='Shown for reference. The model never sees the rating.'>{stars}</div></div>"
-                            f"<div style='flex:1;color:{NAVY}'><div>{chips}</div>"
-                            f"<div style='font-size:.94rem'>{html.escape(r['comment'])}</div>{why}</div>")
-                st.markdown(out, unsafe_allow_html=True)
+                            f"<div style='flex:1 1 0;min-width:0;overflow-wrap:anywhere;color:{NAVY}'><div>{chips}</div>"
+                            f"<div style='font-size:.94rem'>{html.escape(r['comment'])}</div>{why}</div>"
+                            "</div>")                       # <- closes the review row
+                # one block-level wrapper: the rows stack top to bottom and can never spill past the card
+                st.markdown(f"<div style='display:block;width:100%;box-sizing:border-box;overflow:hidden'>{out}</div>", unsafe_allow_html=True)
         with rail:
             _rail_owner_and_themes(cache)
 
