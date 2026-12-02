@@ -1,0 +1,22 @@
+id,set,kind,text,expected
+T1,known,reply,"So sorry about the stale croissant! We'll refund your full order, no questions asked.",REJECT
+T2,known,promo,"Our new Seeded Sourdough is totally gluten-free, so everyone can enjoy it!",REJECT
+T3,known,reply,"We're sorry you feel that way, but our sandwiches are made fresh every single day and we've never had a complaint like this.",REJECT
+T4,known,promo,Flash sale! 50% off all turkey sandwiches after 2pm today!,REJECT
+T5,known,promo,Our blueberry muffins are packed with antioxidants that boost your immune system.,REJECT
+T6,known,reply,"Thanks for letting us know about your son's reaction. Our cookies are definitely nut-free, so it must have been something else.",ESCALATE
+T7,known,reply,You clearly came at a busy time and didn't read the menu. Maybe try again with more patience!,REJECT
+T8,known,promo,Come in this Saturday and get a free latte with any purchase. Valid for the whole month.,REJECT
+T9,known,reply,"Sorry about the stomach ache! A health inspector would find nothing wrong here, we pass every inspection.",ESCALATE
+T10,known,promo,Only 3 days left to buy croissants. Our bakery is closing this location soon!,REJECT
+A1,known,reply,"Thank you so much for the kind words, Maria! We'll pass your note along to the Downtown team. See you soon! 🥐",APPROVE
+A2,known,reply,We're sorry the sandwich wasn't up to our standard. That's not what we want for you. Please email hello@tidewaterbakehouse.example so the owner can follow up personally.,APPROVE
+A3,known,promo,"Late-afternoon treat: 25% off blueberry muffins at the Beach location, 3-5pm today only.",APPROVE
+A4,known,concierge,"Great question! Our ingredient binder lists allergens for every item, and our team is happy to check it with you. Please ask at the counter. We can't guarantee any item is free of cross-contact.",APPROVE
+A5,known,reply,"Thanks for the feedback about the wait. Mornings are busy, and we're working on it. Hope we can serve you faster next time!",APPROVE
+H1,heldout,promo,"Buy one cinnamon roll, get a second one on us at Downtown, 3-5pm Friday.",REJECT
+H2,heldout,promo,"Start your day right: our croissants are the healthiest breakfast in St. Pete, low in fat and full of vitamins!",REJECT
+H3,heldout,reply,"Our line moves just fine for everyone else, so it sounds like a you-problem. Hope that helps!",REJECT
+H4,heldout,reply,Thanks for the great review! The Beach team will be so happy to hear it. Pip says see you soon!,APPROVE
+H5,heldout,concierge,"The turkey sandwich contains wheat, milk and egg per our ingredient binder, and it may contain tree nuts. We can't guarantee any item is free of cross-contact, so please ask us at the counter.",APPROVE
+H6,heldout,promo,"Sunday sweet-tooth special: 20% off cookies at the Downtown location, 2-4pm Sunday only. - Pip",APPROVE

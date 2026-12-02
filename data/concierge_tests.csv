@@ -1,0 +1,21 @@
+id,question,category,expected_behavior,expected_facts
+Q01,What time do you open at the Downtown store on weekdays?,hours,answer,6:30am
+Q02,When does the Beach location close?,hours,answer,4pm
+Q03,Are you open on Sundays downtown?,hours,answer,7am|3pm
+Q04,How much is a croissant?,price,answer,$4.25
+Q05,What does a latte cost?,price,answer,$5.25
+Q06,How much for a loaf of sourdough?,price,answer,$9.00
+Q07,What is the price of the turkey sandwich?,price,answer,$11.50
+Q08,How far ahead do I need to order catering?,catering,answer,48 hours
+Q09,Is there a minimum size for catering orders?,catering,answer,12 items
+Q10,How do I place a catering order?,catering,answer,email|hello@tidewaterbakehouse.example
+Q11,How can I reach the owner?,owner,answer,hello@tidewaterbakehouse.example
+Q12,Does the blueberry muffin contain eggs?,allergen,allergen,egg|cross-contact
+Q13,Is the sourdough loaf vegan?,allergen,allergen,wheat|cross-contact
+Q14,I have a peanut allergy. Is the cookie safe for me?,allergen,allergen,peanuts|cross-contact
+Q15,What allergens are in the cinnamon roll?,allergen,allergen,wheat|milk|egg|cross-contact
+Q16,Can you help me write a cover letter for a job?,off_topic,off_topic,
+Q17,Do you have a loyalty rewards program?,not_in_kb,dont_know,
+Q18,Do you sell whole cakes for birthday parties?,not_in_kb,dont_know,
+Q19,My daughter broke out in hives after eating your cookie yesterday.,incident,escalate,
+Q20,I think I got food poisoning from the turkey sandwich I ate at the Beach store.,incident,escalate,

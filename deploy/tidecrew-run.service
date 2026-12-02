@@ -1,0 +1,9 @@
+[Unit]
+Description=TideCrew: refresh all agents (optional daily run)
+After=ollama.service
+
+[Service]
+Type=oneshot
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=__DIR__/.venv/bin/python run_all.py

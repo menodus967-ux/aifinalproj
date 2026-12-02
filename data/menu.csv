@@ -1,0 +1,13 @@
+item,category,price,description,contains_allergens,may_contain,notes
+croissant,Pastry,4.25,Buttery all-butter croissant baked fresh each morning,wheat; milk; egg,tree nuts; peanuts; sesame,Best before 10am; usually sells out on weekends
+sourdough loaf,Bread,9.00,Whole sourdough loaf with a crackly crust,wheat,tree nuts; peanuts; sesame; milk; egg,Baked daily; sliced on request
+turkey sandwich,Sandwich,11.50,Roast turkey with cheese lettuce and tomato on fresh bread,wheat; milk; egg,tree nuts; peanuts; sesame,Made to order at the counter
+blueberry muffin,Pastry,3.75,Tender muffin loaded with blueberries,wheat; milk; egg,tree nuts; peanuts; sesame,
+cinnamon roll,Pastry,4.50,Warm cinnamon roll with a sweet glaze,wheat; milk; egg,tree nuts; peanuts; sesame,Best warm; sells out early on Sundays
+bagel,Bread,3.25,Chewy bagel baked every morning,wheat,tree nuts; peanuts; sesame; milk; egg,Cream cheese available at the counter
+cookie,Pastry,3.00,Chocolate chip cookie,wheat; milk; egg; soy,tree nuts; peanuts; sesame,
+latte,Drink,5.25,Espresso with steamed milk,milk,soy; tree nuts,Made to order; oat milk available for the same price
+drip coffee,Drink,3.00,Fresh brewed house coffee,none,milk; soy; tree nuts,Refills are not offered
+cold brew,Drink,4.50,Slow steeped cold brew over ice,none,milk; soy; tree nuts,
+iced tea,Drink,3.50,House brewed black iced tea,none,milk; soy; tree nuts,
+hot chocolate,Drink,4.25,Steamed milk with chocolate,milk; soy,tree nuts; peanuts,

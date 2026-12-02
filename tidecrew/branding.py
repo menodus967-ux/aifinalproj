@@ -257,3 +257,93 @@ def style_fig(fig, height: int = 320):
     fig.update_xaxes(showgrid=False, linecolor=BORDER, title_text=None)
     fig.update_yaxes(gridcolor="#EFE7D6", zeroline=False)
     return fig
+
+
+# ============================================================================= appended: Lightning list views
+# Added after Stage 7 for the redesign. Nothing above this line was changed. Every helper returns HTML (like bar_row);
+# call lightning_css() once per page before using them.
+_LV_CSS = Template("""
+<style>
+table.tc-lv { width: 100%; border-collapse: collapse; font-size: .86rem; color: ${NAVY}; margin: 2px 0 4px; }
+table.tc-lv th { background: #F7F2E8; color: ${MUTED}; font-weight: 700; font-size: .74rem; text-align: left; padding: 7px 10px;
+                 border-top: 1px solid ${BORDER}; border-bottom: 1px solid ${BORDER}; white-space: nowrap; }
+table.tc-lv td { padding: 8px 10px; border-bottom: 1px solid #EFE7D6; vertical-align: top; }
+table.tc-lv tr:hover td { background: #FCFAF5; }
+table.tc-lv td.num, table.tc-lv th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.tc-lv td.nw { white-space: nowrap; }
+.tc-st { white-space: nowrap; font-weight: 600; }
+.tc-st i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 6px 1px 0; vertical-align: middle; }
+.tc-badge { display: inline-block; padding: 1px 7px; border-radius: 4px; background: #F1EBDD; color: ${NAVY};
+            font-size: .72rem; font-weight: 700; margin-right: 4px; white-space: nowrap; }
+.tc-fg { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); column-gap: 28px; }
+.tc-fg > div { padding: 6px 0 7px; border-bottom: 1px solid #EFE7D6; min-width: 0; }
+.tc-fg .l { font-size: .74rem; color: ${MUTED}; }
+.tc-fg .v { font-size: .9rem; color: ${NAVY}; overflow-wrap: anywhere; }
+.tc-sec { font-size: .76rem; font-weight: 700; color: ${MUTED}; letter-spacing: .04em; text-transform: uppercase;
+          margin: 14px 0 4px; padding-bottom: 5px; border-bottom: 1px solid ${BORDER}; }
+.tc-quote { border: 1px solid ${BORDER}; border-radius: 8px; padding: 10px 14px; background: #FDFBF7; color: ${NAVY};
+            font-size: .95rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 10px; }
+.tc-meta { font-size: .78rem; color: ${MUTED}; }
+.tc-tl { position: relative; margin: 4px 0 0 4px; }
+.tc-tl .day { font-size: .76rem; font-weight: 700; color: ${MUTED}; margin: 12px 0 6px; }
+.tc-tl .it { position: relative; display: flex; gap: 12px; padding: 0 0 12px; }
+.tc-tl .it:before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: #EEE7D8; }
+.tc-tl .ic { flex: none; width: 28px; height: 28px; border-radius: 50%; color: #fff; font-size: .72rem; font-weight: 700;
+             display: flex; align-items: center; justify-content: center; }
+.tc-tl .bd { flex: 1; min-width: 0; font-size: .86rem; color: ${NAVY}; overflow-wrap: anywhere; }
+.tc-tl .hd { display: flex; justify-content: space-between; gap: 10px; }
+.tc-tl .hd b { font-weight: 700; }
+.tc-tl .sub { color: ${MUTED}; font-size: .8rem; }
+</style>
+""").substitute(NAVY=NAVY, MUTED=MUTED, BORDER=BORDER)
+TONES = {"good": "#3E8F87", "bad": CORAL, "warn": "#D9A441", "neutral": "#A99B80", "info": NAVY}
+
+
+def lightning_css() -> None:
+    st.markdown(_LV_CSS, unsafe_allow_html=True)
+
+
+def status_dot(text: str, tone: str = "neutral") -> str:
+    return f"<span class='tc-st'><i style='background:{TONES.get(tone, tone)}'></i>{html.escape(text)}</span>"
+
+
+def badge(text: str) -> str:
+    return f"<span class='tc-badge'>{html.escape(text)}</span>"
+
+
+def list_view(columns: list[tuple], rows: list[list], empty: str = "No items to show.") -> str:
+    """columns = [(label, css_class)] with class '', 'num' or 'nw'; rows = lists of HTML cell strings (escape text yourself)."""
+    if not rows:
+        return f"<div class='tc-meta' style='padding:10px 2px'>{html.escape(empty)}</div>"
+    head = "".join(f"<th class='{c[1] if len(c) > 1 else ''}'>{html.escape(c[0])}</th>" for c in columns)
+    body = "".join("<tr>" + "".join(f"<td class='{columns[i][1] if len(columns[i]) > 1 else ''}'>{cell}</td>" for i, cell in enumerate(r)) + "</tr>"
+                   for r in rows)
+    return f"<div style='overflow-x:auto'><table class='tc-lv'><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
+
+
+def field_grid(pairs: list[tuple], cols: int = 2) -> str:
+    """pairs = [(label, value_html)]: the 'Details' layout of a Lightning record page."""
+    cells = "".join(f"<div><div class='l'>{html.escape(l)}</div><div class='v'>{v}</div></div>" for l, v in pairs)
+    return f"<div class='tc-fg' style='--cols:{cols}'>{cells}</div>"
+
+
+def section(title: str) -> str:
+    return f"<div class='tc-sec'>{html.escape(title)}</div>"
+
+
+def quote(text: str) -> str:
+    return f"<div class='tc-quote'>{html.escape(text)}</div>"
+
+
+def timeline(groups: list[tuple[str, list[dict]]]) -> str:
+    """groups = [(day label, [{'icon': 'R', 'color': hex, 'title': str, 'right': str, 'sub': str, 'body': str}])]. Text is escaped here."""
+    out = ""
+    for day, items in groups:
+        out += f"<div class='day'>{html.escape(day)}</div>"
+        for it in items:
+            out += (f"<div class='it'><div class='ic' style='background:{it.get('color', SEAFOAM)}'>{html.escape(it.get('icon', ''))}</div>"
+                    f"<div class='bd'><div class='hd'><span><b>{html.escape(it['title'])}</b> {it.get('tag', '')}</span>"
+                    f"<span class='sub'>{html.escape(it.get('right', ''))}</span></div>"
+                    + (f"<div>{html.escape(it['body'])}</div>" if it.get("body") else "")
+                    + (f"<div class='sub'>{html.escape(it['sub'])}</div>" if it.get("sub") else "") + "</div></div>")
+    return f"<div class='tc-tl'>{out}</div>"

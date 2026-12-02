@@ -5,7 +5,7 @@ VIEWS = Path(__file__).resolve().parent.parent / "views"
 
 # (label shown in the path bar, view file that marks it as built)
 PIPELINE = [("Data", "sales"), ("Review", "reviews"), ("Inventory", "inventory"),
-            ("Marketing", "marketing"), ("Compliance", "compliance"), ("Manager", "briefing")]
+            ("Marketing", "marketing"), ("Compliance", "compliance"), ("Concierge", "concierge"), ("Manager", "briefing")]
 
 
 def pipeline_steps() -> list[tuple[str, str]]:
