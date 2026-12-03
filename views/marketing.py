@@ -1,158 +1,138 @@
-"""Marketing page (Stage 4): surplus promos, weekly email, image prompt, review-reply drafts.
+"""Marketing: plans and posters. The owner picks a goal; Python picks what to promote; the local AI writes the words;
+every piece of text is checked before it is shown ("Ready to use" or "Needs a change"). Posters are made only on request.
 
-Reads cache/marketing.json, cache/replies.json and cache/compliance.json. Nothing is posted: the owner approves drafts here.
+Reads cache/marketing.json and cache/posters/. Approvals go to cache/approvals.json. Owner language only on this page.
 """
 import html
 
 import pandas as pd
 import streamlit as st
 
-from agents import compliance
+from agents import compliance, marketing, posters
 from agents.common import load_cache
-from tidecrew.branding import (CORAL, SEAFOAM, bar_row, card_title, field_grid, lightning_css, list_view, panel, path_bar, quote,
-                               record_header, section, status_dot)
-from tidecrew.pipeline import pipeline_steps
-from tidecrew.ui import WRITER, action_bar, comp_lookup, decision_text, detail, hm, owner_state, pick_rows
+from tidecrew.branding import NAVY, do_this, list_view, page_title, quote, simple_css, status_dot
 
-RULE = [("12% or more", "30%"), ("8 to 12%", "25%"), ("5 to 8%", "20%"), ("Under 5%", "15%")]
+GOAL_KEYS = list(marketing.GOALS)
+WEEK = f"{marketing.WEEK[0]:%b} {marketing.WEEK[0].day} - {marketing.WEEK[-1]:%b} {marketing.WEEK[-1].day}"
 
 
-def _run_agents() -> None:
-    from agents import marketing, replies
-    with st.spinner("Drafting promos, email and replies..."):
-        marketing.run()
-        replies.run()
-        compliance.run()
+def _status(item: dict, appr: dict) -> tuple[str, str]:
+    """(label, tone) in owner language."""
+    if item["id"] in appr:
+        return "Approved", "good"
+    c = item["check"]
+    if c["decision"] == "APPROVE":
+        return "Ready to use", "info"
+    return "Needs a change: " + c["reason"].split(" Do not send")[0], "bad"
+
+
+def _approve_line(item: dict, appr: dict, key: str, stacked: bool = False) -> None:
+    label, tone = _status(item, appr)
+    c1, c2 = (st.container(), st.container()) if stacked else st.columns([4, 1])
+    c1.markdown(status_dot(label, tone), unsafe_allow_html=True)
+    if item["check"]["decision"] == "APPROVE":
+        if item["id"] in appr:
+            if c2.button("Undo", key=f"un_{key}", use_container_width=True):
+                compliance.unapprove(item["id"])
+                st.rerun()
+        elif c2.button("Approve", key=f"ap_{key}", type="primary", use_container_width=True):
+            compliance.approve(item["id"])
+            st.rerun()
+
+
+def _make_plan(goal: str) -> None:
+    with st.spinner("Writing this week's plan. With the local AI on this takes a few minutes."):
+        marketing.run(goal)
     st.rerun()
 
 
-def _surplus_rail(mk: dict) -> None:
-    top = max((s["expected_leftover"] for s in mk["surplus_all"]), default=1) or 1
-    promoted = {(s["item"], s["location"]) for s in mk["surplus"]}
-    body = "".join(bar_row(f"{s['item'].title()} · {s['location']}", f"{s['expected_leftover']}",
-                           100 * s["expected_leftover"] / top, CORAL if (s["item"], s["location"]) in promoted else SEAFOAM)
-                   for s in mk["surplus_all"][:6])
-    panel("Expected leftover (units)", body + f"<div class='tc-meta'>{mk['style']} plan · {mk['weather_scenario']} day · coral = promoted</div>", "bars", CORAL)
-    panel("Discount rule", list_view([("Leftover share of bake", ""), ("Discount", "num")], [[a, b] for a, b in RULE])
-          + "<div class='tc-meta'>Window 3-5pm · cap 30%</div>", "tag", SEAFOAM)
-
-
 def render(sales: pd.DataFrame) -> None:
-    lightning_css()
-    mk, rp, comp = load_cache("marketing"), load_cache("replies") or {}, comp_lookup()
+    simple_css()
+    data = load_cache("marketing") or {}
     appr = compliance.load_approvals()
-    c1, c2, _, c4 = st.columns([1, 1, 0.9, 1])
-    loc_f = c1.selectbox("Location", ["All", "Downtown", "Beach"])
-    sent_f = c2.selectbox("Review sentiment", ["All", "negative", "neutral", "positive"])
-    if c4.button("Refresh drafts", use_container_width=True):
-        _run_agents()
+    page_title("Marketing", f"Plans and posters for the week of {WEEK}")
 
-    if mk is None:
-        record_header("Marketing", "No drafts yet", [("Status", "Not run", "alert")], icon="tag")
-        path_bar(pipeline_steps())
-        with st.container(border=True):
-            card_title("Getting started", "bolt", CORAL)
-            st.write("Run the Inventory Agent, then click **Refresh drafts** (or `python run_all.py --skip-llm`).")
+    default = data.get("last_goal", "surplus")
+    goal = st.radio("What do you want to do this week?", GOAL_KEYS, index=GOAL_KEYS.index(default) if default in GOAL_KEYS else 0,
+                    format_func=lambda g: marketing.GOALS[g], horizontal=True, key="mk_goal")
+    plan = data.get("goals", {}).get(goal)
+    if not plan or not plan.get("offers"):
+        do_this(f"No plan for <b>{marketing.GOALS[goal]}</b> yet. Click <b>Make the plan</b>.", "What to do")
+        if st.button("Make the plan", type="primary"):
+            _make_plan(goal)
         return
 
-    ids = [p["id"] for p in mk["promos"]] + ["EMAIL1"] + [f"R-{d['review_id']}" for d in rp.get("replies", [])]
-    waiting = sum(owner_state(i, comp.get(i), appr) == "Awaiting owner" for i in ids)
-    blocked = sum(owner_state(i, comp.get(i), appr) == "Blocked" for i in ids)
-    record_header("Marketing", f"Surplus promos · {mk['day']}, {pd.Timestamp(mk['forecast_date']):%b} {pd.Timestamp(mk['forecast_date']).day}", [
-        ("Promos", f"{len(mk['promos'])}"), ("Review replies", f"{len(rp.get('replies', []))}"),
-        ("Awaiting owner", f"{waiting}"), ("Blocked", f"{blocked}", "alert" if blocked else ""),
-        ("Owner only", f"{len(rp.get('owner_only', []))}", "alert" if rp.get("owner_only") else ""),
-        ("Updated", hm(mk["generated_at"])),
-    ], icon="tag")
-    path_bar(pipeline_steps())
+    o = plan["offers"]
+    lead = "; ".join(f"<b>{html.escape(x['offer'])}</b> at {html.escape(x['location'])}, {html.escape(x['days_text'])} {html.escape(x['window'])}" for x in o)
+    ready = sum(_status(x, appr)[0] == "Ready to use" for x in plan["rows"] + plan["posts"] + [plan["email"]])
+    do_this(f"Run {lead}. Then approve the messages below ({ready} are ready to use) and make a poster.", "What to do this week")
+    c1, c2 = st.columns([4, 1])
+    c1.markdown("<div class='tc-meta'>" + "<br>".join("Why: " + html.escape(x["why"]) for x in o) + "</div>", unsafe_allow_html=True)
+    if c2.button("Make a new plan", use_container_width=True):
+        _make_plan(goal)
 
-    t_promo, t_mail, t_img, t_rep = st.tabs(["Promos", "Email", "Image prompt", f"Review replies ({len(rp.get('replies', []))})"])
+    t_plan, t_posts, t_post = st.tabs(["Week plan", "Social posts & email", "Posters"])
 
-    # ---------------------------------------------------------------- promos
-    with t_promo:
-        main, rail = st.columns([2.15, 1], gap="medium")
-        promos = [p for p in mk["promos"] if loc_f in ("All", p["location"])]
-        with main:
-            with st.container(border=True):
-                card_title(f"Promo drafts ({len(promos)})", "tag", CORAL, f"Sorted by expected leftover · {mk['day']} 3-5pm")
-                df = pd.DataFrame([{"ID": p["id"], "Item": p["item"].title(), "Location": p["location"], "Discount": f"{p['discount_pct']}%",
-                                    "Window": p["window"], "Leftover": p["expected_leftover"], "Waste $": p["waste_cost"],
-                                    "Sale price": p["sale_price"], "Compliance": decision_text(comp.get(p["id"], {}).get("decision", "-")),
-                                    "Owner": owner_state(p["id"], comp.get(p["id"]), appr)} for p in promos])
-                if df.empty:
-                    st.caption("No promo for this location.")
-                    sel = []
-                else:
-                    sel = pick_rows(df, "mk_promos", column_config={"Waste $": st.column_config.NumberColumn(format="$%.2f"),
-                                                                    "Sale price": st.column_config.NumberColumn(format="$%.2f")})
-                    chosen = [promos[i]["id"] for i in sel] or [promos[0]["id"]]
-                    action_bar(chosen, comp, "mk_p", picked=bool(sel))
-            if promos:
-                p = next(x for x in promos if x["id"] == chosen[0])
+    with t_plan:
+        rows = plan["rows"]
+        st.markdown(list_view([("Day", "nw"), ("Where", "nw"), ("Item", "nw"), ("Offer", ""), ("Message", ""), ("Status", "")],
+                              [[html.escape(r["day"]), html.escape(r["channel"]), html.escape(r["item"].capitalize()), html.escape(r["offer"]),
+                                html.escape(r["message"]), status_dot(*_status(r, appr))] for r in rows]), unsafe_allow_html=True)
+        ok = [r for r in rows if r["check"]["decision"] == "APPROVE" and r["id"] not in appr]
+        c1, c2 = st.columns([1, 3])
+        if c1.button(f"Approve all ready ({len(ok)})", disabled=not ok, type="primary", use_container_width=True):
+            for r in ok:
+                compliance.approve(r["id"])
+            st.rerun()
+        c2.markdown("<div class='tc-meta' style='padding-top:9px'>Approving only marks a message as OK to use. Nothing is posted for you.</div>",
+                    unsafe_allow_html=True)
+        with st.expander("Approve one at a time"):
+            for n, r in enumerate(rows):
+                st.markdown(f"**{html.escape(r['day'])} · {html.escape(r['channel'])}**")
+                _approve_line(r, appr, f"row{goal}{n}")
+
+    with t_posts:
+        left, right = st.columns(2, gap="large")
+        with left:
+            for n, p in enumerate(plan["posts"]):
                 with st.container(border=True):
-                    detail(comp.get(p["id"]), f"<div class='tc-ct'>{p['id']} · {html.escape(p['item'].title())} · {p['location']}</div>",
-                           [("Discount", f"{p['discount_pct']}% · {p['window']} {p['day']}"),
-                            ("Price", (f"${p['unit_price']:.2f} → " if "unit_price" in p else "") + f"${p['sale_price']:.2f}"),
-                            ("Expected leftover", f"{p['expected_leftover']} units · ${p['waste_cost']:.2f}"),
-                            ("Prompt", f"promo v{p['prompt_version']}")])
-        with rail:
-            _surplus_rail(mk)
-
-    # ---------------------------------------------------------------- email
-    with t_mail:
-        main, rail = st.columns([2.15, 1], gap="medium")
-        e = mk["email"]
-        with main:
+                    st.markdown(f"**{p['platform']} post**")
+                    st.markdown(quote(p["text"]), unsafe_allow_html=True)
+                    _approve_line(p, appr, f"post{goal}{n}")
+        with right:
+            e = plan["email"]
             with st.container(border=True):
-                card_title("Weekly email", "list", SEAFOAM, f"Draft · {hm(mk['generated_at'])}")
-                st.markdown(field_grid([("From", "The Tidewater crew"), ("To", "Newsletter list"), ("Subject", html.escape(e["subject"])),
-                                        ("Written by", WRITER.get(e["source"], e["source"]))]) + section("Body") + quote(e["body"]), unsafe_allow_html=True)
-                action_bar(["EMAIL1"], comp, "mk_e", single=True)
-                with st.expander("Copy text"):
-                    st.code(f"Subject: {e['subject']}\n\n{e['body']}", language=None)
-        with rail:
-            r = comp.get("EMAIL1")
-            panel("Status", field_grid([("Compliance", status_dot(decision_text(r["decision"]), "good" if r and r["decision"] == "APPROVE" else "bad") if r else "-"),
-                                        ("Owner", html.escape(owner_state("EMAIL1", r, appr))), ("Prompt", f"email v{e['prompt_version']}"),
-                                        ("Promos included", str(len(mk["promos"])))], cols=1), "shield", SEAFOAM)
+                st.markdown("**Email to your list**")
+                st.markdown(f"<div style='color:{NAVY}'><b>Subject:</b> {html.escape(e['subject'])}</div>" + quote(e["body"]), unsafe_allow_html=True)
+                _approve_line(e, appr, f"email{goal}")
+                with st.expander("Copy the email"):
+                    st.code(f"Subject: {e['subject']}\n\n{e['body']}", language=None, wrap_lines=True)
 
-    # ---------------------------------------------------------------- image prompt
-    with t_img:
-        main, rail = st.columns([2.15, 1], gap="medium")
-        with main:
-            with st.container(border=True):
-                card_title("Image prompt", "bolt", SEAFOAM, f"For ChatGPT or DALL-E · subject: {mk['surplus'][0]['item']}")
-                st.code(mk["image_prompt"], language=None, wrap_lines=True)
-        with rail:
-            checks = [("Palette", "Navy, sand, warm white"), ("Pip", "Small sticker, bottom right"), ("Holds", "Nothing off-menu"),
-                      ("Text in image", "None"), ("Style", "Flat vector, no gradients")]
-            panel("Brand checks", list_view([("Check", ""), ("Setting", "")], [[a, status_dot(b, "good")] for a, b in checks]), "shield", SEAFOAM)
-
-    # ---------------------------------------------------------------- review replies
-    with t_rep:
-        main, rail = st.columns([2.15, 1], gap="medium")
-        drafts = [d for d in rp.get("replies", []) if sent_f in ("All", d["sentiment"])]
-        with main:
-            with st.container(border=True):
-                card_title(f"Review replies ({len(drafts)})", "list", SEAFOAM, "Non-urgent reviews only · negative first")
-                if not drafts:
-                    st.caption("No drafts. Click Refresh drafts.")
-                else:
-                    df = pd.DataFrame([{"Review": d["review_id"], "Date": pd.Timestamp(d["date"]).strftime("%b %d"), "Site": d["source_site"],
-                                        "Sentiment": d["sentiment"], "Topics": ", ".join(d["themes"]) or "-",
-                                        "Compliance": decision_text(comp.get(f"R-{d['review_id']}", {}).get("decision", "-")),
-                                        "Owner": owner_state(f"R-{d['review_id']}", comp.get(f"R-{d['review_id']}"), appr),
-                                        "Written by": WRITER.get(d["source"], d["source"])} for d in drafts])
-                    sel = pick_rows(df, "mk_replies", height=320)
-                    chosen = [f"R-{drafts[i]['review_id']}" for i in sel] or [f"R-{drafts[0]['review_id']}"]
-                    action_bar(chosen, comp, "mk_r", picked=bool(sel))
-            if drafts:
-                d = next(x for x in drafts if f"R-{x['review_id']}" == chosen[0])
+    with t_post:
+        pick = st.selectbox("Poster for", range(len(o)), format_func=lambda k: f"{o[k]['offer'].capitalize()} · {o[k]['location']}",
+                            key=f"poster_pick_{goal}")
+        c1, c2 = st.columns([1, 3])
+        make = c1.button("Create poster", type="primary", use_container_width=True)
+        c2.markdown("<div class='tc-meta' style='padding-top:9px'>Makes one picture and adds your text, logo and dates. "
+                    "It can take up to a minute.</div>", unsafe_allow_html=True)
+        if make:
+            with st.spinner("Making your poster..."):
+                posters.create_poster(o[pick], goal)
+            st.rerun()
+        mine = [g for g in posters.gallery() if g["goal"] == goal]
+        if not mine:
+            st.caption("No posters yet for this goal.")
+        cols = st.columns(3, gap="medium")
+        for n, g in enumerate(mine[:6]):
+            with cols[n % 3]:
                 with st.container(border=True):
-                    detail(comp.get(chosen[0]), f"<div class='tc-ct'>Reply to {d['review_id']} · {html.escape(d['source_site'])} · {d['rating']}★</div>",
-                           [("Sentiment", html.escape(d["sentiment"])), ("Prompt", f"reply v{d['prompt_version']}")], original=d["comment"])
-        with rail:
-            oo = rp.get("owner_only", [])
-            panel(f"Owner only ({len(oo)})", list_view([("Review", "nw"), ("Date", "nw"), ("Flag", "")],
-                  [[o["review_id"], pd.Timestamp(o["date"]).strftime("%b %d"), html.escape("; ".join(o["reasons"]))] for o in oo], "None")
-                  + "<div class='tc-meta'>No draft is written for these.</div>", "shield", CORAL, alert=bool(oo))
+                    st.image(str(posters.OUT / g["files"]["social"]), use_container_width=True)
+                    item = {"id": "poster:" + g["name"], "check": g["check"]}
+                    st.markdown(f"<div class='tc-meta'>{html.escape(g['offer'].capitalize())} · {html.escape(g['location'])}</div>",
+                                unsafe_allow_html=True)
+                    _approve_line(item, appr, f"pst{n}", stacked=True)
+                    d1, d2 = st.columns(2)
+                    for col, kind, label in ((d1, "social", "Social size"), (d2, "print", "Print size")):
+                        path = posters.OUT / g["files"][kind]
+                        col.download_button(label, data=path.read_bytes(), file_name=path.name, mime="image/png",
+                                            key=f"dl_{kind}_{g['name']}", use_container_width=True)

@@ -45,3 +45,17 @@ To try a new idea, add `prompts/<name>_v3.md`; nothing else needs changing. The 
 
 Python cleans the text (reply length cap), the Compliance Agent rejects forbidden claims, the Concierge swaps a rejected answer for a template,
 and the Manager Agent throws away a briefing with a number that is not in the facts. Prompts improve quality; they are not the safety mechanism.
+
+## Simplified app (3 jobs) - new prompts
+
+| Prompt | Version | Why it exists / what changed |
+|---|---|---|
+| briefing | v2 | The morning summary now talks about the day's issues, not drafts and promos. Shorter (60-90 words), urgent issue first, and an explicit ban on codes, IDs, models or software words, because the owner should never see them. v1 is kept. |
+| playbook | v1 | Rewrites Python's action steps into clearer instructions. Same step count, same numbers; Python throws the rewrite away if a number changes or the step count differs. Serious food-safety actions never use it. |
+| social | v1 | Social posts. Same guardrails as promo v2 (exact facts, banned words), plus a hashtag limit. |
+| tagline | v1 | 3-7 word poster tagline with no numbers at all, so the poster's numbers always come from Python. |
+| ask | v1 | Phrases the result of a Python sales/review calculation; the number check rejects any changed or invented number. |
+| ask_kb | v1 | Answers recipe / menu / policy questions only from retrieved notes; keeps the allergen rules from concierge v2. |
+
+Evidence level for all of these: A (written against the rules, not yet measured on llama3.2:3b). Measure them on the Pi before claiming
+any improvement.

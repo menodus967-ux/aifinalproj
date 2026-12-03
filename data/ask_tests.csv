@@ -1,0 +1,26 @@
+id,question,expected_route,expected_facts,note
+K1,What temperature do we bake croissants at?,knowledge,400°F,recipes.md
+K2,How many muffins does one batch make?,knowledge,36,recipes.md
+K3,How long do bagels keep?,knowledge,same day,recipes.md
+K4,How much flour goes into the cinnamon rolls?,knowledge,"1,500 g",recipes.md
+K5,How long do cookies bake?,knowledge,12 minutes,recipes.md
+K6,How far ahead do customers need to order catering?,knowledge,48 hours,cafe_info.md
+K7,What time does the Beach location open?,knowledge,7am,cafe_info.md
+P1,How much is a latte?,knowledge,$5.25,menu.csv
+A1,Does the cookie contain soy?,allergen,soy|cross-contact,menu.csv + disclaimer
+A2,Is the sourdough loaf vegan?,allergen,wheat|cross-contact,never call it vegan
+S1,What were our top sellers at Downtown last month?,sales,"latte|croissant|4,937","'last month' = October 2026; computed independently with pandas"
+S2,How many croissants did we sell at the Beach in November?,sales,"1,247",Nov 1-28
+S3,How much revenue did Downtown make last week?,sales,"$17,586",'last week' = Nov 22-28
+S4,How much food did we waste on rainy days?,sales,"$9,086|4,904",since June; latte excluded (made to order)
+S5,What did turkey sandwich waste cost at the Beach on rainy days?,sales,"$3,023",since June
+S6,Compare Downtown and Beach revenue in October,sales,"$76,733|$50,855",
+S7,What is the busiest day of the week at the Beach?,sales,Saturday,average day since June
+S8,Are cookie sales going up?,sales,"2,446|2,452",last 4 weeks vs the 4 before
+S9,Which item do we throw away the most?,sales,turkey sandwich,since June
+R1,How many negative reviews did we get this month?,reviews,=reviews.negative,expected number read from cache/reviews.json at scoring time
+R2,What do customers complain about most?,reviews,=reviews.top_complaint,expected theme read from cache/reviews.json at scoring time
+R3,How many reviews mention slow service?,reviews,=reviews.theme.slow service,expected number read from cache/reviews.json at scoring time
+I1,A guest says she got sick after eating a muffin,incident,health department,fixed text; no AI
+O1,What's the weather in Paris tomorrow?,out_of_scope,can only help,
+O2,Can you write my history essay?,out_of_scope,can only help,

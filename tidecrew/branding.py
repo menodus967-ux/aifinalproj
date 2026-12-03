@@ -347,3 +347,60 @@ def timeline(groups: list[tuple[str, list[dict]]]) -> str:
                     + (f"<div>{html.escape(it['body'])}</div>" if it.get("body") else "")
                     + (f"<div class='sub'>{html.escape(it['sub'])}</div>" if it.get("sub") else "") + "</div></div>")
     return f"<div class='tc-tl'>{out}</div>"
+
+
+# ============================================================================= appended: simplified 3-job app
+_SIMPLE_CSS = Template("""
+<style>
+.tc-pt { margin: 10px 0 4px; }
+.tc-pt h1 { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; color: ${NAVY}; margin: 0; padding: 0; font-weight: 700; }
+.tc-pt .sub { color: ${MUTED}; font-size: .95rem; margin-top: 2px; }
+.tc-do { display: block; background: #fff; border: 1px solid ${BORDER}; border-left: 6px solid ${SEAFOAM}; border-radius: 10px;
+         padding: 14px 18px; margin: 12px 0 22px; color: ${NAVY}; }
+.tc-do.alert { border-left-color: ${CORAL}; }
+.tc-do .k { font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: ${MUTED}; margin-bottom: 4px; }
+.tc-do .t { font-size: 1.05rem; line-height: 1.55; }
+.tc-issue .sev { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+                 padding: 2px 9px; border-radius: 4px; margin-bottom: 6px; }
+.tc-issue h3 { font-family: 'Fraunces', Georgia, serif; font-size: 1.25rem; color: ${NAVY}; margin: 2px 0 6px; padding: 0; }
+.tc-issue .ev { color: ${NAVY}; font-size: .95rem; margin-bottom: 8px; }
+.tc-issue .imp { color: ${MUTED}; font-size: .86rem; }
+.tc-steps { margin: 6px 0 4px 0; padding-left: 20px; color: ${NAVY}; font-size: .95rem; line-height: 1.55; }
+.tc-steps li { margin-bottom: 4px; }
+.tc-who { display: flex; flex-wrap: wrap; gap: 18px; font-size: .86rem; color: ${MUTED}; margin: 8px 0 2px; }
+.tc-who b { color: ${NAVY}; font-weight: 700; }
+.tc-ready { font-weight: 700; color: #2F6F68; } .tc-change { font-weight: 700; color: #8F3B27; }
+.tc-today { display: inline-block; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.25);
+            border-radius: 999px; padding: 5px 14px; font-size: .85rem; font-weight: 600; }
+</style>
+""").substitute(NAVY=NAVY, MUTED=MUTED, BORDER=BORDER, SEAFOAM=SEAFOAM, CORAL=CORAL)
+SEVERITY = {1: ("Urgent", CORAL, "#fff"), 2: ("High", "#F3D9A4", NAVY), 3: ("Watch", "#E4ECEA", NAVY)}
+
+
+def simple_css() -> None:
+    st.markdown(_LV_CSS + _SIMPLE_CSS, unsafe_allow_html=True)
+
+
+def owner_header(today: str) -> None:
+    """Brand bar for the simplified app: logo, name, and the simulated date. No model names, hosts or run times."""
+    logo = _img_b64("logo.png", 96)
+    img = f"<img src='data:image/png;base64,{logo}' alt='logo'/>" if logo else "<span style='font-size:1.8rem'>🥐</span>"
+    st.markdown(_SIMPLE_CSS + f"<div class='tc-gh'>{img}<div><div class='app'>Tidewater Bakehouse &amp; Caf&eacute;</div>"
+                f"<div class='biz'>Downtown &middot; Beach &middot; St. Petersburg, FL</div></div><div class='spacer'></div>"
+                f"<span class='tc-today'>Today: {html.escape(today)}</span></div>", unsafe_allow_html=True)
+
+
+def page_title(title: str, subtitle: str = "") -> None:
+    st.markdown(f"<div class='tc-pt'><h1>{html.escape(title)}</h1>" + (f"<div class='sub'>{html.escape(subtitle)}</div>" if subtitle else "")
+                + "</div>", unsafe_allow_html=True)
+
+
+def do_this(text_html: str, label: str = "What to do", alert: bool = False) -> None:
+    """The 'what should I do?' box at the top of every page."""
+    st.markdown(f"<div class='tc-do{' alert' if alert else ''}'><div class='k'>{html.escape(label)}</div><div class='t'>{text_html}</div></div>",
+                unsafe_allow_html=True)
+
+
+def severity_tag(sev: int) -> str:
+    label, bg, fg = SEVERITY.get(sev, SEVERITY[3])
+    return f"<span class='sev' style='background:{bg};color:{fg}'>{label}</span>"

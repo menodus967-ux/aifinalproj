@@ -5,7 +5,9 @@
   .venv/bin/python run_all.py --only marketing run just one agent (names below)
   .venv/bin/python run_all.py --reset-demo     clear the approvals before running (fresh demo)
 
-Order: inventory, review, marketing, replies, concierge (20-question test set), compliance, manager.
+Order: inventory, reviews (+ leakage check), issues (+ playbook), marketing (text for all 4 goals, no images),
+ask (25-question test set), compliance, summary (morning summary for the Today tab).
+  --posters                                    also make 2 sample posters (uses the image services; see README)
 One agent failing never stops the others; the failure is shown in the printout, in the audit log and on the Activity page.
 The dashboard always reads the cache, so this is the only thing that ever takes a while.
 """
@@ -20,33 +22,43 @@ from agents import llm
 from agents.common import log_action
 from tidecrew import status
 
-ORDER = ["inventory", "review", "marketing", "replies", "concierge", "compliance", "manager"]
-LABEL = {"inventory": "Inventory Agent", "review": "Review Agent", "marketing": "Marketing Agent", "replies": "Reply Agent",
-         "concierge": "Concierge test set", "compliance": "Compliance Agent", "manager": "Manager Agent"}
+ORDER = ["inventory", "reviews", "issues", "marketing", "ask", "compliance", "summary"]
+LABEL = {"inventory": "Inventory Agent", "reviews": "Review Agent + leakage check", "issues": "Issues Agent + playbook",
+         "marketing": "Marketing Agent", "ask": "Ask Tidewater test set", "compliance": "Compliance Agent", "summary": "Morning summary",
+         "posters": "Sample posters"}
 
 
 def _call(name: str, sales):
     if name == "inventory":
         from agents import inventory; return inventory.run(sales)
-    if name == "review":
-        from agents import review; return review.run(sales)
+    if name == "reviews":
+        from agents import leakage, review
+        out = review.run(sales)
+        leakage.run()
+        return out
+    if name == "issues":
+        from agents import issues; return issues.run(sales)
     if name == "marketing":
-        from agents import marketing; return marketing.run()
-    if name == "replies":
-        from agents import replies; return replies.run()
-    if name == "concierge":
-        from agents import concierge; return concierge.run()
+        from agents import marketing; return marketing.run("all", sales=sales)
+    if name == "ask":
+        from agents import ask; return ask.run()
     if name == "compliance":
         from agents import compliance; return compliance.run()
-    if name == "manager":
+    if name == "summary":
         from agents import manager; return manager.run(sales)
+    if name == "posters":
+        from agents import posters
+        from agents.common import load_cache
+        goals = load_cache("marketing")["goals"]
+        return [posters.create_poster(goals[g]["offers"][0], g) for g in ("surplus", "slow_days") if goals.get(g, {}).get("offers")]
     raise ValueError(name)
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--skip-llm", action="store_true", help="template text only, no local model")
-    ap.add_argument("--only", choices=ORDER, help="run a single agent")
+    ap.add_argument("--only", choices=ORDER + ["posters"], help="run a single agent")
+    ap.add_argument("--posters", action="store_true", help="also create 2 sample posters at the end")
     ap.add_argument("--reset-demo", action="store_true", help="clear owner approvals first")
     a = ap.parse_args(argv)
     if a.skip_llm:
@@ -57,7 +69,7 @@ def main(argv=None) -> int:
         (CACHE_DIR / "approvals.json").unlink(missing_ok=True)
     from tidecrew.data import load_sales
     sales = load_sales()
-    names = [a.only] if a.only else ORDER
+    names = [a.only] if a.only else ORDER + (["posters"] if a.posters else [])
     st = {"state": "running", "pid": os.getpid(), "started_at": datetime.now().isoformat(timespec="seconds"), "finished_at": None,
           "mode": "template only (--skip-llm)" if a.skip_llm else "local model when available", "current": None,
           "steps": [{"name": n, "label": LABEL[n], "status": "waiting", "seconds": None, "error": ""} for n in names]}

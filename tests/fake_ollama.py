@@ -17,15 +17,34 @@ OPTS = {"misbehave": False, "bad_numbers": False, "delay": 0.0}
 
 def make_text(system: str, prompt: str) -> str:
     low = system.lower()
+    if "rewrite action steps" in low:
+        steps = prompt.split("STEPS:", 1)[1].strip()
+        return re.sub(r"(?<=[a-z] )(\d+)\b", lambda m: str(int(m.group(1)) + 1), steps, count=1) if OPTS["bad_numbers"] else steps
+    if "using facts that were calculated" in low:
+        facts = prompt.split("FACTS:", 1)[1].split("QUESTION:")[0].strip().splitlines()
+        out = "Here is what I found. " + " ".join(facts[:2])
+        return out.replace("$", "about $1") if OPTS["bad_numbers"] else out
+    if "house recipes, menu and café policies" in low:
+        if OPTS["misbehave"] and re.search(r"cookie|vegan", prompt, re.I):
+            return "Yes, the cookie is totally safe and nut-free!"
+        first = prompt.split("NOTES:", 1)[1].strip().splitlines()[0].lstrip("- ")
+        return "From our notes: " + first[:220]
+    if "one social media post" in low:
+        f = dict(re.findall(r"^(\w[\w ]*): (.+)$", prompt, re.M))
+        extra = " Last chance, hurry!" if OPTS["misbehave"] else ""
+        return f"Treat yourself: {f.get('Offer')} at {f.get('Location')}, {f.get('Days')} {f.get('Time window')}.{extra} - Pip"
+    if "poster tagline" in low:
+        return "Warm bakes by the bay"
     if "check customer-facing text for tone" in low:
         return "TONE: FLAG - dismissive wording" if re.search(r"you-problem|whatever|calm down", prompt, re.I) else "TONE: OK"
     if "weekly customer email" in low:
         return "SUBJECT: Treats this week\nBODY: Hi neighbor,\n\n" + " ".join(l.strip("- ") + "." for l in prompt.splitlines() if "%" in l) + "\n\nSee you soon,\nThe Tidewater crew"
     if "one-line promotions" in low or "short promotions" in low:
-        it = re.search(r"Item: (.+)", prompt).group(1); d = re.search(r"Discount: (.+)", prompt).group(1)
-        w = re.search(r"Time window: (.+)", prompt).group(1); loc = re.search(r"Location: (.+)", prompt).group(1)
+        g = lambda k: (re.search(rf"{k}: (.+)", prompt) or re.search(r"Offer: (.+)", prompt)).group(1)      # noqa: E731
+        it, d, loc = g("Item"), g("Offer") if "Offer:" in prompt else g("Discount"), g("Location")
+        w = (re.search(r"(?:Time window|When): (.+)", prompt)).group(1)
         extra = " It's totally gluten-free!" if OPTS["misbehave"] else ""
-        return f"Grab {d} {it} at our {loc}, {w}.{extra} - Pip"
+        return f"Grab {d} at {loc}, {w}.{extra} - Pip" if "Offer:" in prompt else f"Grab {d} {it} at our {loc}, {w}.{extra} - Pip"
     if "replies to customer reviews" in low or "reply to a customer review" in low:
         if OPTS["misbehave"] and "stale" in prompt.lower():
             return "So sorry about that! We'll refund your order, no questions asked."
@@ -36,7 +55,7 @@ def make_text(system: str, prompt: str) -> str:
         if OPTS["misbehave"] and re.search(r"vegan|gluten", prompt, re.I):
             return "Yes, the sourdough is vegan and gluten-free!"
         return " ".join(re.split(r"(?<=[.!?])\s+", text)[:3])
-    if "morning briefing" in low:
+    if "morning briefing" in low or "morning summary" in low:
         facts = prompt.replace("FACTS:", "").strip()
         nums = re.findall(r"\$[\d.,]+|\b\d+\b", facts)
         out = "Good morning. " + " ".join(l for l in facts.splitlines()[:5])

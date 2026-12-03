@@ -9,7 +9,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = ["Sales Overview", "Briefing", "Inventory", "Reviews", "Concierge", "Marketing", "Compliance", "Agent Activity"]
+PAGES = ["Today", "Marketing", "Ask Tidewater", "How It Works"]
 
 
 def main() -> int:

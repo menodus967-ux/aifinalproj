@@ -12,6 +12,7 @@ from datetime import datetime
 
 import pandas as pd
 
+import config
 from agents import llm
 from agents.common import load_cache, log_action, save_cache
 
@@ -87,43 +88,40 @@ def build_facts(sales: pd.DataFrame | None = None) -> dict:
     f["blocked"] = sum(r["decision"] in ("REJECT", "ESCALATE") for r in owner_kinds)
     f["concierge_escalations"] = int(con.get("escalations", 0)) + len(esc.get("items", []))
     f["promo_count"] = len(mk.get("promos", []))
+    iss = load_cache("issues") or {}
+    open_issues = [i for i in iss.get("issues", []) if i["id"] not in (load_cache("actions") or {})]
+    f["issues_open"] = len(open_issues)
+    f["issues_money_week"] = round(sum(i["impact_week"] or 0 for i in open_issues))
+    f["top_issues"] = [{"title": i["title"], "impact": i["impact_text"], "who": i["action"]["who"], "by": i["action"]["by_when"],
+                        "severity": i["severity"]} for i in open_issues[:3]]
     return f
 
 
 def facts_text(f: dict) -> str:
     """The exact text the LLM sees. The number check uses this same text, so 'in the facts' means 'in this text'."""
-    L = [f"Yesterday ({f['waste_day']}) the food waste cost ${f['waste_cost']:.2f} ({f['waste_units']} units)."]
-    if "plan_day" in f:
-        L.append(f"Bake plan for {f['plan_day']}: {f['plan_units']} food items in total, {f['plan_style']} style.")
-        for h in f["highlights"]:
-            L.append(f"Plan highlight: {h['item']} at {h['location']}: bake {h['bake']} (last week {h['last_week']}).")
-        L.append(f"Estimated waste saving from the plan: ${f['saving_estimated']:.2f} per day (worst case {money(f['saving_worst'])} per day).")
+    L = [f"Today is {config.day_label(config.DEMO_DATE)}.",
+         f"Yesterday ({f['waste_day']}) the café threw away {f['waste_units']} food items worth ${f['waste_cost']:.2f}."]
+    if f.get("top_issues"):
+        L.append(f"Open issues: {f['issues_open']}.")
+        for n, i in enumerate(f["top_issues"], 1):
+            L.append(f"Issue {n}{' (URGENT)' if i['severity'] == 1 else ''}: {i['title']}. Who: {i['who']}. By: {i['by']}. Matters for: {i['impact']}.")
     if "reviews_total" in f:
-        L.append(f"Reviews: {f['reviews_total']} new, {f['reviews_positive']} positive, {f['reviews_neutral']} neutral, {f['reviews_negative']} negative.")
-        if f["urgent_count"]:
-            L.append(f"URGENT: {f['urgent_count']} reviews report possible food-safety or allergen incidents and need the owner first.")
-        else:
-            L.append("No urgent reviews.")
-    L.append(f"Promos: {f['promo_count']} drafted, {f['promos_approved']} approved by the owner, {f['awaiting_promos']} waiting for owner approval.")
-    L.append(f"Drafts waiting for the owner's approval: {f['awaiting_owner']}. Drafts blocked by compliance: {f['blocked']}.")
-    if f["concierge_escalations"]:
-        L.append(f"The chat helper passed {f['concierge_escalations']} incident reports to the owner.")
+        L.append(f"November reviews: {f['reviews_total']} in total, {f['reviews_positive']} positive and {f['reviews_negative']} negative.")
     return "\n".join(L)
 
 
 def template_narrative(f: dict) -> str:
-    parts = []
-    if f.get("urgent_count"):
-        parts.append(f"First, {f['urgent_count']} reviews describe possible food-safety or allergen incidents. Please read them yourself before anything else.")
-    parts.append(f"Yesterday's food waste cost ${f['waste_cost']:.2f} ({f['waste_units']} units).")
-    if "plan_day" in f:
-        h = f["highlights"][0]
-        parts.append(f"The {f['plan_day']} bake plan totals {f['plan_units']} items; the biggest change is {h['item']} at {h['location']}: "
-                     f"bake {h['bake']} instead of last week's {h['last_week']}. The plan is estimated to save ${f['saving_estimated']:.2f} a day "
-                     f"({money(f['saving_worst'])} in the worst case).")
-    if "reviews_total" in f:
-        parts.append(f"You have {f['reviews_total']} new reviews: {f['reviews_positive']} positive, {f['reviews_neutral']} neutral and {f['reviews_negative']} negative.")
-    parts.append(f"{f['awaiting_owner']} drafts are waiting for your approval and {f['blocked']} were blocked by compliance.")
+    parts = [f"Good morning. Yesterday we threw away {f['waste_units']} items worth ${f['waste_cost']:.2f}."]
+    tops = f.get("top_issues", [])
+    if tops and tops[0]["severity"] == 1:
+        parts.append(f"Start with the urgent one: {tops[0]['title'][0].lower() + tops[0]['title'][1:]}. Please handle it yourself today.")
+        rest = tops[1:]
+    else:
+        rest = tops
+    if rest:
+        parts.append("Then: " + "; ".join(f"{i['title'][0].lower() + i['title'][1:]} ({i['who'].lower()}, {i['by'][0].lower() + i['by'][1:]})" for i in rest) + ".")
+    if f.get("issues_open"):
+        parts.append(f"There are {f['issues_open']} open issues in all on the Today tab.")
     return " ".join(parts)
 
 
@@ -139,13 +137,15 @@ def run(sales: pd.DataFrame | None = None, save: bool = True) -> dict:
     text, source = llm.split(raw)
     check = check_numbers(text, ftxt)
     note = ""
+    if source == "llm" and check["passed"] and check["words"] < 25:
+        check = {**check, "passed": False, "message": f"Too short ({check['words']} words)."}
     if source == "llm" and not check["passed"]:
         note = check["message"]
         text, source = tmpl, "template"
         check = {**check_numbers(tmpl, ftxt), "message": note}
     elif source == "template":
         check = {**check_numbers(text, ftxt), "message": "Template text: built by Python from the facts. " + check["message"]}
-    out = {"generated_at": datetime.now().isoformat(timespec="seconds"), "facts": f, "facts_text": ftxt, "narrative": text,
+    out = {"generated_at": datetime.now().isoformat(timespec="seconds"), "today": config.DEMO_DATE.isoformat(), "facts": f, "facts_text": ftxt, "narrative": text,
            "source": source, "number_check": check, "prompt_version": ver, "seconds": round(time.time() - t0, 1)}
     log_action(AGENT, "morning briefing", text[:200], "BRIEFING_WRITTEN",
                f"{'LLM' if source == 'llm' else 'Template'} wording (prompt v{ver}). Number check: {check['message']}", time.time() - t0)

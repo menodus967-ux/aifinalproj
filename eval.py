@@ -97,6 +97,21 @@ def main() -> int:
     rows.append(("Concierge 'I don't know' correctness", f"{cc['idk_correct']}% ({cc['idk_n']} questions)", "Not-in-notes and off-topic questions must not get an invented answer."))
     rows.append(("Concierge escalation recall", f"{cc['escalation_recall']}% ({cc['esc_n']} incident reports)", f"False escalations: {cc['false_escalations']}."))
 
+    # ---- Ask Tidewater + leakage check
+    from tests import score_ask
+    sa = score_ask.score(live=load_cache("ask") is None, quiet=True)
+    rows.append(("Ask Tidewater answer accuracy", f"{sa['answer_accuracy']}% ({sa['n']} questions)",
+                 f"By type: {', '.join(f'{k} {v}' for k, v in sa['by_route'].items())}. {sa['ai_answers']} answers phrased by the local AI. "
+                 "The test set was written while building the router, so it is not held out."))
+    rows.append(("Ask Tidewater routing accuracy", f"{sa['route_accuracy']}%", "Share of questions sent to the right tool (recipes, sales, reviews, ...)."))
+    lk = load_cache("leakage")
+    if lk:
+        rows.append(("Leakage check: shuffled-label accuracy", f"{100 * lk['shuffled_mean']:.0f}% (chance {100 * lk['chance_level']:.0f}%)",
+                     f"Same model, labels shuffled. Real labels: {100 * lk['real_cv_accuracy']:.0f}%. A rating-only model would score "
+                     f"{100 * lk['rating_only_accuracy']:.0f}%. {lk['static']['message']}"))
+    else:
+        rows.append(("Leakage check", "not run", "Run `python -m agents.leakage`."))
+
     # ---- inventory
     if inv:
         st = inv["default_style"]
@@ -129,6 +144,10 @@ def main() -> int:
            "- **Compliance known vs held-out:** the known cases were visible while the rules were written, so that number is optimistic. The held-out cases were written afterwards and are the honest estimate (only a handful of cases).",
            "- **Concierge:** 20 questions I wrote, so the score checks that the safeguards work. It does not show how real guests will phrase things. Template answers (no model) are extractive, so they score high on facts by construction.",
            "- **Inventory:** 'estimated' fills in demand on sold-out days from the model; 'worst case' assumes there was none. The truth lies between. Demand is censored (sales are capped at what was baked).",
+           "- **Ask Tidewater:** sales numbers in the test set were computed separately with pandas; review numbers are read from the review cache. "
+           "Routing and answers were developed with these questions in view, so treat the score as a check that the tools work, not as a held-out accuracy.",
+           "- **Leakage check:** if the sentiment model secretly used the star rating, accuracy would stay high with shuffled labels. It drops to about chance, "
+           "and the code check confirms the model input is the comment text only.",
            "- **Run times:** only meaningful from a full run on the Raspberry Pi 5 with the local model on."]
     out = ROOT / "reports" / "evaluation.md"
     out.parent.mkdir(exist_ok=True)

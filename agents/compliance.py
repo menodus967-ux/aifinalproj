@@ -63,11 +63,11 @@ BANNED = re.compile(
     r"antioxidants?|immune|immunity|detox\w*|superfoods?|heart[- ]healthy|healthy|healthier|healthiest|nutritious|low[- ]?(fat|calorie|carb|sugar)|"
     r"vitamins?|probiotics?|boosts?\b[^.!?]{0,25}(energy|metabolism|health|mood|brain)|cures?|prevents?|lowers? (your )?(cholesterol|blood))\b", re.I)
 OFFER = re.compile(
-    r"\b(refunds?|refunded|money back|full refund|store credit|account credit|credits?|gift cards?|vouchers?|reimburse\w*|on the house|"
-    r"on us|comp(ed|ing)?|complimentary|buy one,? get one|bogo|"
+    r"\b(?:(?:refunds?|refunded|money back|full refund|store credit|account credit|credits?|gift cards?|vouchers?|reimburse\w*|on the house|"
+    r"on us|comp(?:ed|ing)?|complimentary|buy one,? get one|bogo)\b|"     # the \b here stops "comp" matching "complaints"
     # "free" as an offer ("free coffee", "for free"), but NOT "feel free to", "hassle-free", "stress-free" or "free of".
     # "X-free" allergen claims (gluten-free, nut-free) are caught by BANNED above.
-    r"(?<!feel\s)(?<![-\w])free\b(?!\s+(of|wi-?fi|parking)\b)(?!-))", re.I)
+    r"(?<!feel\s)(?<![-\w])free\b(?!\s+(?:of|wi-?fi|parking)\b)(?!-))", re.I)
 DISC = re.compile(r"(\d{1,3})\s*(?:%|percent)\s*(?:off|discount)|(?:save|take)\s+(\d{1,3})\s*%", re.I)
 HALF = re.compile(r"\b(half[- ](?:off|price)|buy (?:one|1),? get (?:one|1)|b1g1|2[- ]for[- ]1|two[- ]for[- ]one)\b", re.I)
 TIME_WINDOW = re.compile(
@@ -235,19 +235,21 @@ def unapprove(item_id: str) -> None:
 
 # ----------------------------------------------------------------------------------------- run over everything the agents drafted
 def _collect() -> list[dict]:
-    items = []
-    mk = load_cache("marketing") or {}
-    for p in mk.get("promos", []):
-        items.append({"id": p["id"], "kind": "promo", "label": f"{p['item']} @ {p['location']}", "text": p["text"], "source": p["source"]})
-    if mk.get("email"):
-        e = mk["email"]
-        items.append({"id": "EMAIL1", "kind": "email", "label": e["subject"], "text": e["subject"] + "\n" + e["body"], "source": e["source"]})
-    for d in (load_cache("replies") or {}).get("replies", []):
-        items.append({"id": f"R-{d['review_id']}", "kind": "reply", "label": f"Review {d['review_id']} ({d['sentiment']})",
-                      "text": d["draft"], "source": d["source"], "original": d["comment"]})
-    for c in (load_cache("concierge") or {}).get("conversations", []):
-        if c.get("route") == "answer" or c.get("route") in ("allergen", "unknown", "off_topic"):
-            items.append({"id": f"C-{c['id']}", "kind": "concierge", "label": c["question"][:60], "text": c["answer"], "source": c["source"]})
+    """Every owner-facing text: marketing plans/posts/emails, poster words, and the Ask Tidewater test answers."""
+    from agents import marketing
+    items = marketing.all_texts()
+    try:
+        from agents import posters
+        for g in posters.gallery():
+            t = g["texts"]
+            items.append({"id": "poster:" + g["name"], "kind": "promo", "label": f"Poster · {g['offer']}",
+                          "text": f"{t['headline']}. {t['tagline']}. {t['when']}. {t['where']}.", "source": t.get("tagline_source", "template")})
+    except Exception:                                                                    # noqa: BLE001  (posters are optional)
+        pass
+    for c in (load_cache("ask") or {}).get("conversations", []):
+        if c.get("route") not in ("incident",):
+            items.append({"id": f"ask:{c['id']}", "kind": "concierge", "label": c["question"][:60], "text": c["answer"], "source": c["source"],
+                          "precomputed": c.get("compliance")})
     return items
 
 
@@ -258,7 +260,7 @@ def run(save: bool = True) -> dict:
     results = []
     for it in _collect():
         t1 = time.time()
-        res = check(it["text"], it["kind"], {"source": it["source"]})
+        res = dict(it["precomputed"]) if it.get("precomputed") else check(it["text"], it["kind"], {"source": it["source"]})
         res.update({k: it[k] for k in ("id", "kind", "label", "text", "source")})
         res["original"] = it.get("original", "")
         results.append(res)
